@@ -55,23 +55,42 @@
 
   </div>
 
-  <script>
-    function handleCheck() {
-      const outcomes = [
-        { status: "Asli", color: "#22c55e", score: "96%" },
-        { status: "Diragukan", color: "#eab308", score: "62%" },
-        { status: "Palsu", color: "#ef4444", score: "18%" }
-      ];
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-      const random = outcomes[Math.floor(Math.random() * outcomes.length)];
+  const firebaseConfig = {
+    apiKey: "AIzaSyCJ_t3E56sNN6l6tgiNTLe877jUE-wovfM",
+    authDomain: "antifake-id.firebaseapp.com",
+    projectId: "antifake-id",
+  };
 
-      const resultDiv = document.getElementById("result");
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.handleCheck = async function () {
+    const code = document.getElementById("code").value;
+    const resultDiv = document.getElementById("result");
+
+    const q = query(collection(db, "products"), where("code", "==", code));
+    const querySnapshot = await getDocs(q);
+
+    if (!querySnapshot.empty) {
+      const data = querySnapshot.docs[0].data();
+
       resultDiv.classList.remove("hidden");
       resultDiv.innerHTML = `
-        <p class="text-lg">Status: <span style="color:${random.color}">${random.status}</span></p>
-        <p class="text-sm text-gray-400">Confidence Score: ${random.score}</p>
+        <p class="text-lg">Status: <span style="color:#22c55e">${data.status}</span></p>
+        <p class="text-sm text-gray-400">${data.name}</p>
+      `;
+    } else {
+      resultDiv.classList.remove("hidden");
+      resultDiv.innerHTML = `
+        <p class="text-lg">Status: <span style="color:#ef4444">Palsu</span></p>
+        <p class="text-sm text-gray-400">Produk tidak ditemukan</p>
       `;
     }
+  };
   </script>
 
 </body>
