@@ -62,7 +62,7 @@
   const firebaseConfig = {
     apiKey: "AIzaSyCJ_t3E56sNN6l6tgiNTLe877jUE-wovfM",
     authDomain: "antifake-id.firebaseapp.com",
-    projectId: "antifake-id",
+    projectId: "antifake-id"
   };
 
   const app = initializeApp(firebaseConfig);
@@ -72,6 +72,12 @@
     const code = document.getElementById("code").value;
     const resultDiv = document.getElementById("result");
 
+    if (!code) {
+      resultDiv.classList.remove("hidden");
+      resultDiv.innerHTML = "<p style='color:yellow'>Masukkan kode dulu</p>";
+      return;
+    }
+
     const q = query(collection(db, "products"), where("code", "==", code));
     const querySnapshot = await getDocs(q);
 
@@ -80,14 +86,14 @@
 
       resultDiv.classList.remove("hidden");
       resultDiv.innerHTML = `
-        <p class="text-lg">Status: <span style="color:#22c55e">${data.status}</span></p>
-        <p class="text-sm text-gray-400">${data.name}</p>
+        <p>Status: <span style="color:#22c55e">${data.status}</span></p>
+        <p>${data.name}</p>
       `;
     } else {
       resultDiv.classList.remove("hidden");
       resultDiv.innerHTML = `
-        <p class="text-lg">Status: <span style="color:#ef4444">Palsu</span></p>
-        <p class="text-sm text-gray-400">Produk tidak ditemukan</p>
+        <p>Status: <span style="color:red">Palsu</span></p>
+        <p>Produk tidak ditemukan</p>
       `;
     }
   };
